@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace 'com.contoh.aplikasiku'
+    namespace 'com.fauzi.blajar'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.lucky.aplikasiku"
+        applicationId "com.fauzi.aplikasiku"
         minSdk 24
         targetSdk 34
         versionCode 1
