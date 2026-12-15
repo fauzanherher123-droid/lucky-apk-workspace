@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Horor adventure house the doll"
+rootProject.name = "berburuharta"
 include ':app'
