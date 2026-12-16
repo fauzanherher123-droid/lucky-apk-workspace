@@ -1,82 +1,122 @@
 package com.fauzi.blajar;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.Scanner;
 
-public class TebakPolaLabirin {
-    private static final int TARGET_RUANGAN = 8;
+public class GameMemancing {
+
+    static class Ikan {
+        String nama;
+        int nilaiPoin;
+        int kesulitan; // Persentase peluang lepas (0 - 100)
+        int bobotMuncul; // Semakin besar, semakin sering muncul
+
+        Ikan(String nama, int nilaiPoin, int kesulitan, int bobotMuncul) {
+            this.nama = nama;
+            this.nilaiPoin = nilaiPoin;
+            this.kesulitan = kesulitan;
+            this.bobotMuncul = bobotMuncul;
+        }
+    }
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         Random random = new Random();
 
-        int energi = 100;
-        int ruangan = 1;
-        int skor = 0;
+        Ikan[] daftarIkan = {
+            new Ikan("Sepatu Bot Bekas", 0, 5, 20),
+            new Ikan("Ikan Teri", 10, 15, 30),
+            new Ikan("Ikan Nila", 25, 25, 22),
+            new Ikan("Ikan Lele", 35, 30, 15),
+            new Ikan("Ikan Kakap", 60, 45, 8),
+            new Ikan("Ikan Tuna", 100, 60, 5)
+        };
 
-        System.out.println("=== TEBAK POLA LABIRIN ===");
-        System.out.println("Tebak jalur aman (KIRI, TENGAH, atau KANAN) sampai Ruangan " + TARGET_RUANGAN + "!");
-        System.out.println("Gunakan petunjuk gema agar energi tidak cepat habis.\n");
-
-        while (ruangan <= TARGET_RUANGAN && energi > 0) {
-            int jalurAman = random.nextInt(3); // 0 = KIRI, 1 = TENGAH, 2 = KANAN
-            int jalurJebakan = (jalurAman + 1 + random.nextInt(2)) % 3;
-
-            System.out.println("--- Ruangan " + ruangan + " | Energi: " + energi + " | Skor: " + skor + " ---");
-            System.out.println("Petunjuk gema: " + beriPetunjukGema(jalurAman, jalurJebakan, random));
-            System.out.println("1. KIRI");
-            System.out.println("2. TENGAH");
-            System.out.println("3. KANAN");
-            System.out.print("Pilih jalur (1/2/3): ");
-
-            String input = scanner.nextLine().trim();
-            int pilihan;
-            if (input.equals("1")) {
-                pilihan = 0;
-            } else if (input.equals("2")) {
-                pilihan = 1;
-            } else if (input.equals("3")) {
-                pilihan = 2;
-            } else {
-                System.out.println("Input tidak valid! Pilih 1, 2, atau 3.\n");
-                continue;
-            }
-
-            energi -= 10;
-
-            if (pilihan == jalurAman) {
-                int bonus = 25 + (ruangan * 5);
-                skor += bonus;
-                System.out.println("Jalur aman! Kamu melangkah maju (+" + bonus + " skor, -10 energi).\n");
-                ruangan++;
-            } else if (pilihan == jalurJebakan) {
-                energi = Math.max(0, energi - 20);
-                skor = Math.max(0, skor - 10);
-                System.out.println("Jebakan! Lantai runtuh dan menguras energimu (-30 total energi, -10 skor).\n");
-            } else {
-                energi = Math.max(0, energi - 5);
-                System.out.println("Jalan buntu! Kamu harus memutar balik (-15 total energi).\n");
-            }
+        int totalBobot = 0;
+        for (Ikan ikan : daftarIkan) {
+            totalBobot += ikan.bobotMuncul;
         }
 
-        System.out.println("=== PERMAINAN SELESAI ===");
-        if (ruangan > TARGET_RUANGAN && energi > 0) {
-            System.out.println("Selamat! Kamu berhasil keluar dari labirin dengan skor akhir: " + skor);
-        } else {
-            System.out.println("Energi kamu habis di Ruangan " + ruangan + ". Skor akhir: " + skor);
+        List<String> inventaris = new ArrayList<>();
+        int totalSkor = 0;
+
+        System.out.println("=== SELAMAT DATANG DI GAME MEMANCING ===");
+        System.out.println("Ketik [1] lempar kail | [2] lihat tangkapan | [0] keluar");
+
+        while (true) {
+            System.out.print("\nPilihanmu: ");
+            if (!scanner.hasNextLine()) {
+                break;
+            }
+            String pilihan = scanner.nextLine().trim();
+
+            if (pilihan.equals("0")) {
+                System.out.println("\nTerima kasih sudah bermain! Total skor akhirmu: " + totalSkor);
+                break;
+            } else if (pilihan.equals("2")) {
+                tampilkanInventaris(inventaris, totalSkor);
+            } else if (pilihan.equals("1")) {
+                System.out.print("Melempar kail");
+                int jumlahTitik = random.nextInt(3) + 2; // 2 sampai 4 titik
+
+                try {
+                    for (int i = 0; i < jumlahTitik; i++) {
+                        Thread.sleep(700);
+                        System.out.print(".");
+                    }
+                    System.out.println();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
+                if (random.nextInt(100) < 80) {
+                    Ikan target = pilihIkanBerdasarkanBobot(daftarIkan, totalBobot, random);
+                    System.out.println("Sesuatu menggigit kailmu! Tekan [ENTER] untuk menarik!");
+                    if (scanner.hasNextLine()) {
+                        scanner.nextLine();
+                    }
+
+                    if (random.nextInt(100) < target.kesulitan) {
+                        System.out.println("Yah, " + target.nama + " lepas saat ditarik!");
+                    } else {
+                        System.out.println("Berhasil mendapat " + target.nama + " (+" + target.nilaiPoin + " poin)");
+                        inventaris.add(target.nama);
+                        totalSkor += target.nilaiPoin;
+                    }
+                } else {
+                    System.out.println("Belum ada yang menyambar umpan.");
+                }
+            } else {
+                System.out.println("Pilihan tidak valid. Masukkan 1, 2, atau 0.");
+            }
         }
 
         scanner.close();
     }
 
-    private static String beriPetunjukGema(int aman, int jebakan, Random random) {
-        String[] namaJalur = {"KIRI", "TENGAH", "KANAN"};
-        int jenisPetunjuk = random.nextInt(2);
+    private static Ikan pilihIkanBerdasarkanBobot(Ikan[] daftarIkan, int totalBobot, Random random) {
+        int acak = random.nextInt(totalBobot);
+        int kumulatif = 0;
+        for (Ikan ikan : daftarIkan) {
+            kumulatif += ikan.bobotMuncul;
+            if (acak < kumulatif) {
+                return ikan;
+            }
+        }
+        return daftarIkan[0];
+    }
 
-        if (jenisPetunjuk == 0) {
-            return "Terdengar suara tetesan air yang tenang dari arah " + namaJalur[aman] + ".";
+    private static void tampilkanInventaris(List<String> inventaris, int totalSkor) {
+        System.out.println("\n--- TAS TANGKAPAN ---");
+        System.out.println("Total Skor: " + totalSkor);
+        if (inventaris.isEmpty()) {
+            System.out.println("Belum ada tangkapan.");
         } else {
-            return "Angin dingin yang mencurigakan berembus dari sisi " + namaJalur[jebakan] + ".";
+            for (int i = 0; i < inventaris.size(); i++) {
+                System.out.println((i + 1) + ". " + inventaris.get(i));
+            }
         }
     }
 }
