@@ -23,7 +23,7 @@ public class TebakPolaLabirin {
             int jalurJebakan = (jalurAman + 1 + random.nextInt(2)) % 3;
 
             System.out.println("--- Ruangan " + ruangan + " | Energi: " + energi + " | Skor: " + skor + " ---");
-            System.out.println("Petunjuk gema: " + beriPetunjukGema(jalurAman, jalurJebakan));
+            System.out.println("Petunjuk gema: " + beriPetunjukGema(jalurAman, jalurJebakan, random));
             System.out.println("1. KIRI");
             System.out.println("2. TENGAH");
             System.out.println("3. KANAN");
@@ -50,11 +50,11 @@ public class TebakPolaLabirin {
                 System.out.println("Jalur aman! Kamu melangkah maju (+" + bonus + " skor, -10 energi).\n");
                 ruangan++;
             } else if (pilihan == jalurJebakan) {
-                energi -= 20;
+                energi = Math.max(0, energi - 20);
                 skor = Math.max(0, skor - 10);
                 System.out.println("Jebakan! Lantai runtuh dan menguras energimu (-30 total energi, -10 skor).\n");
             } else {
-                energi -= 5;
+                energi = Math.max(0, energi - 5);
                 System.out.println("Jalan buntu! Kamu harus memutar balik (-15 total energi).\n");
             }
         }
@@ -69,11 +69,14 @@ public class TebakPolaLabirin {
         scanner.close();
     }
 
-    private static String beriPetunjukGema(int aman, int jebakan) {
+    private static String beriPetunjukGema(int aman, int jebakan, Random random) {
         String[] namaJalur = {"KIRI", "TENGAH", "KANAN"};
-        if (aman == 0 || jebakan == 0) {
-            return "Angin dingin berembus dari sisi " + namaJalur[aman == 0 ? 0 : jebakan] + ".";
+        int jenisPetunjuk = random.nextInt(2);
+
+        if (jenisPetunjuk == 0) {
+            return "Terdengar suara tetesan air yang tenang dari arah " + namaJalur[aman] + ".";
+        } else {
+            return "Angin dingin yang mencurigakan berembus dari sisi " + namaJalur[jebakan] + ".";
         }
-        return "Terdengar suara tetesan air di sekitar jalur " + namaJalur[aman] + ".";
     }
 }
